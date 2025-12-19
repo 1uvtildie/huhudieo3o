@@ -1,6 +1,8 @@
 import streamlit as st
 import pickle
 import pandas as pd
+import os
+import save_model  # 确保save_model.py在同目录，且包含train_and_save_model函数
 
 
 def introduce_page():
@@ -80,8 +82,16 @@ def predict_page():
                 region_northeast, region_southeast, region_northwest, region_southwest
             ]
 
-            # 使用pickle的load方法从磁盘文件反序列化加载模型
-            with open('rfr_model.pkl', 'rb') as f:
+            # 检测模型文件是否存在，不存在则自动生成
+            model_path = 'rfr_model.pkl'
+            if not os.path.exists(model_path):
+                st.info("未找到模型文件，正在自动生成...")
+                # 调用save_model.py中的函数训练并保存模型
+                save_model.train_and_save_model()  # 需确保save_model.py有这个函数
+                st.success("模型生成成功！")
+
+            # 加载模型（替换原有的open代码）
+            with open(model_path, 'rb') as f:
                 rfr_model = pickle.load(f)
 
             # 构建DataFrame并预测
